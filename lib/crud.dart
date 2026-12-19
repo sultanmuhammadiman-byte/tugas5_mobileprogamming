@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:tugas_flutterhp/database.dart';
-
+import 'database.dart';
 import 'karyawan.dart';
 
 class CRUD extends StatefulWidget {
@@ -18,7 +17,13 @@ class _CRUDState extends State<CRUD> {
   final _teleponC = TextEditingController();
   final _cariC = TextEditingController();
 
-  final _daftarDepartemen = ['IT', 'HRD', 'Keuangan', 'Pemasaran', 'Operasional'];
+  final _daftarDepartemen = [
+    'IT',
+    'HRD',
+    'Keuangan',
+    'Pemasaran',
+    'Operasional',
+  ];
   String? _departemen;
 
   List<Karyawan> _items = [];
@@ -40,14 +45,14 @@ class _CRUDState extends State<CRUD> {
     super.dispose();
   }
 
-  // READ: ambil semua data lalu perbarui tampilan.
   Future<void> _loadItems() async {
-    final data = await DatabaseHelper.instance.readAll(keyword: _cariC.text.trim());
+    final data = await DatabaseHelper.instance.readAll(
+      keyword: _cariC.text.trim(),
+    );
     if (!mounted) return;
     setState(() => _items = data);
   }
 
-  // CREATE / UPDATE
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -75,7 +80,6 @@ class _CRUDState extends State<CRUD> {
     }
   }
 
-  // Isi form dengan data yang akan diedit.
   void _edit(Karyawan k) {
     setState(() {
       _editing = k;
@@ -87,7 +91,6 @@ class _CRUDState extends State<CRUD> {
     });
   }
 
-  // DELETE (dengan konfirmasi)
   Future<void> _hapus(Karyawan k) async {
     final yakin = await showDialog<bool>(
       context: context,
@@ -96,11 +99,13 @@ class _CRUDState extends State<CRUD> {
         content: Text('Data "${k.nama}" akan dihapus permanen.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Hapus')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
@@ -130,15 +135,15 @@ class _CRUDState extends State<CRUD> {
 
   void _pesan(String teks) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(teks)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(teks)));
   }
 
-  // Format angka: 5000000 -> 5.000.000
   String _rupiah(int angka) {
     final s = angka.toString();
     final hasil = s.replaceAllMapped(
-        RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.');
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (m) => '.',
+    );
     return 'Rp $hasil';
   }
 
@@ -162,24 +167,31 @@ class _CRUDState extends State<CRUD> {
                 TextFormField(
                   controller: _namaC,
                   decoration: const InputDecoration(
-                      labelText: 'Nama', border: OutlineInputBorder()),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
+                    labelText: 'Nama',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Nama wajib diisi'
+                      : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _jabatanC,
                   decoration: const InputDecoration(
-                      labelText: 'Jabatan', border: OutlineInputBorder()),
+                    labelText: 'Jabatan',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? 'Jabatan wajib diisi'
                       : null,
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: _departemen,
+                  initialValue: _departemen,
                   decoration: const InputDecoration(
-                      labelText: 'Departemen', border: OutlineInputBorder()),
+                    labelText: 'Departemen',
+                    border: OutlineInputBorder(),
+                  ),
                   items: _daftarDepartemen
                       .map((d) => DropdownMenuItem(value: d, child: Text(d)))
                       .toList(),
@@ -191,7 +203,9 @@ class _CRUDState extends State<CRUD> {
                   controller: _gajiC,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                      labelText: 'Gaji (Rp)', border: OutlineInputBorder()),
+                    labelText: 'Gaji (Rp)',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) {
                     final n = int.tryParse((v ?? '').trim());
                     if (n == null) return 'Gaji harus berupa angka';
@@ -204,7 +218,9 @@ class _CRUDState extends State<CRUD> {
                   controller: _teleponC,
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(
-                      labelText: 'No. Telepon', border: OutlineInputBorder()),
+                    labelText: 'No. Telepon',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) {
                     final t = (v ?? '').trim();
                     if (t.isEmpty) return 'Telepon wajib diisi';
@@ -234,8 +250,11 @@ class _CRUDState extends State<CRUD> {
                       OutlinedButton(
                         onPressed: _resetForm,
                         style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 14, horizontal: 20)),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                            horizontal: 20,
+                          ),
+                        ),
                         child: const Text('Batal'),
                       ),
                     ],
@@ -264,11 +283,14 @@ class _CRUDState extends State<CRUD> {
             (k) => Card(
               child: ListTile(
                 leading: CircleAvatar(
-                  child: Text(k.nama.isNotEmpty ? k.nama[0].toUpperCase() : '?'),
+                  child: Text(
+                    k.nama.isNotEmpty ? k.nama[0].toUpperCase() : '?',
+                  ),
                 ),
                 title: Text(k.nama),
                 subtitle: Text(
-                    '${k.jabatan} • ${k.departemen}\n${_rupiah(k.gaji)} • ${k.telepon}'),
+                  '${k.jabatan} • ${k.departemen}\n${_rupiah(k.gaji)} • ${k.telepon}',
+                ),
                 isThreeLine: true,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
